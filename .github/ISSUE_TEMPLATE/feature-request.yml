@@ -1,0 +1,59 @@
+name: ✨ Feature Request
+description: Suggest a new feature or enhancement
+title: "[Feature] "
+labels: ["enhancement", "needs-discussion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a feature! Please describe the problem you want to solve and your proposed solution.
+
+        **Tip**: For broader discussions or ideas, consider using [GitHub Discussions](https://github.com/vault-archivist/vault-archivist/discussions/categories/ideas) instead.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: A clear description of the user need / pain point.
+      placeholder: |
+        I'm always frustrated when ...
+        Currently, doing X requires manual steps ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How would you like this to work?
+      placeholder: |
+        Vault Archivist could add a new action / module / setting that ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What other approaches have you thought about?
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Impact scope
+      description: Which area does this affect?
+      options:
+        - ingest (capture pipeline)
+        - wikilink / atomic-to-systemic (knowledge structuring)
+        - periodic-review / quality management
+        - output-mgmt
+        - rules-mirror (multi-device)
+        - setup / onboarding
+        - documentation
+        - other (specify)
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Screenshots, links, references — anything else?

@@ -1,0 +1,44 @@
+# Vault Archivist .gitignore
+# マスター/サブモード設計準拠
+# Remotely Save の Ignore Paths Regex と整合させ、各機の独立管理領域を git 管理対象外とする
+
+# ===== macOS / Spotlight / Trash =====
+.DS_Store
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+__MACOSX
+
+# ===== Obsidian device-local state =====
+# 各デバイスの UI 状態は同期・コミット対象外
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/app.json
+
+# Remotely Save 自身の設定（各機独立管理、Last-Write-Wins 事故防止）
+.obsidian/plugins/remotely-save/data.json
+
+# ===== Dynamic / device-local areas =====
+# actions/ はマスター/サブモードで内容が変わる動的領域
+actions/
+work/
+
+# ===== Raw processing & quarantine =====
+raw/.processed/
+raw/.quarantine/
+raw/.quarantine-archive/
+
+# ===== Build artifacts / language-specific =====
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+.venv/
+venv/
+
+# ===== Editor / IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,87 @@
+name: 🐛 Bug Report
+description: Report a bug in Vault Archivist
+title: "[Bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the form below to help us reproduce and fix the issue.
+
+        **Before submitting**: Please check [existing issues](https://github.com/vault-archivist/vault-archivist/issues?q=is%3Aissue) and the [troubleshooting guide](https://github.com/vault-archivist/vault-archivist/blob/main/_onboarding/troubleshooting.md) first.
+
+  - type: input
+    id: version
+    attributes:
+      label: Vault Archivist version
+      description: Which version are you using? (Check `_planning/specs/07-history.md` or the GitHub release tag)
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - macOS (Apple Silicon, M1/M2/M3/M4)
+        - macOS (Intel)
+        - Windows 11
+        - Windows 10
+        - Linux (specify in description)
+        - Other (specify in description)
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      placeholder: "macOS 14.5 / Windows 11 23H2"
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: |
+        When I clicked X, I expected Y, but instead Z happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: How can we reproduce this bug?
+      placeholder: |
+        1. Open Obsidian with Vault Archivist
+        2. Click `actions/1-ingest.command`
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: "I expected ..."
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Terminal output
+      description: Paste relevant log lines or terminal output (please redact any personal info)
+      render: shell
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Confirmation
+      options:
+        - label: I have read the [troubleshooting guide](https://github.com/vault-archivist/vault-archivist/blob/main/_onboarding/troubleshooting.md)
+          required: true
+        - label: I have searched [existing issues](https://github.com/vault-archivist/vault-archivist/issues)
+          required: true
+        - label: I have redacted any personal information from logs / screenshots
+          required: true

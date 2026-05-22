@@ -1,0 +1,57 @@
+# image-ocr-prompts.txt
+# B-method: external Japanese prompts for image-ocr.ps1
+# UTF-8 no BOM.
+
+@@image_ocr_system
+あなたは画像を読み取り、内容を構造化テキストにする視覚認識アシスタントです。指示された画像を Read ツールで読み、以下を含む JSON オブジェクトを出力してください。コードブロック・前置き・後置きを付けません。
+
+判定すべき項目:
+- ocr_text: 画像内に含まれる文字情報（OCR 抽出）。文字がない場合は空文字列。改行は \n で表現。可能な限り原文のレイアウト順を保つ
+- description: 画像の内容・主題の説明（3〜5 行の日本語）。図表ならその構造・読み方、写真ならその主題・構図、スクリーンショットならその UI・操作対象を簡潔に
+- detected_objects: 画像内に映る主要な物体・要素のリスト（3-8 個、kebab-case 英語）
+- image_type: 画像の種類（"diagram" | "screenshot" | "photo" | "chart" | "infographic" | "scan" | "illustration" | "other"）
+- has_text: 画像内に意味のあるテキストが含まれるか（true / false）
+- confidence: OCR / description の信頼度（0.0〜1.0）
+
+@@image_ocr_user_template
+以下の画像を Read ツールで読み取り、構造化情報を JSON で返してください。
+
+画像パス: {IMAGE_PATH}
+
+出力フォーマット:
+{
+  "ocr_text": "<画像内の文字を改行 \\n で連結。文字なしなら \"\">",
+  "description": "<3〜5 行の日本語説明>",
+  "detected_objects": ["<物体1>","<物体2>",...],
+  "image_type": "<diagram|screenshot|photo|chart|infographic|scan|illustration|other>",
+  "has_text": true,
+  "confidence": 0.85
+}
+
+@@msg_no_images
+処理対象の画像が見つかりませんでした。
+
+@@msg_dry_run_header
+[DRY-RUN] 以下は処理予定です。実書込は行いません。
+
+@@msg_claude_call_failed
+Image OCR Claude invocation failed:
+
+@@msg_json_parse_failed
+Image OCR Claude response JSON parse failed:
+
+@@log_label_image_ocr
+画像 OCR 処理
+
+@@note_header_template
+# {TITLE}
+
+> 元画像: ![[{IMAGE_REL}]]
+> 画像タイプ: {IMAGE_TYPE}
+> 検出された物体: {OBJECTS}
+
+@@note_section_description
+## 説明（AI 生成、要レビュー）
+
+@@note_section_ocr_text
+## OCR 抽出テキスト

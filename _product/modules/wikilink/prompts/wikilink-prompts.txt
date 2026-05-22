@@ -1,0 +1,35 @@
+# wikilink-batch.ps1 用の Claude プロンプト辞書 (B 方式: ASCII スクリプト + 外部 txt)
+# 書式: @@<key> から次の @@ または EOF までを当該 key の値として読み込む
+# プレースホルダ: {TARGET_TITLE}, {TARGET_BODY}
+#
+# このファイルは UTF-8 (BOM なし) で保存すること。
+# B 方式採用根拠: PowerShell 5.1 (Windows) の ja-JP ロケール下での Shift-JIS 解釈を
+# 回避するため、スクリプト本体には日本語を含めず辞書/プロンプトを外部化する。
+# 詳細は _planning/specs/02-architecture.md の「PowerShell スクリプト日本語処理方式」参照。
+
+@@system_prompt
+あなたは知識ノート間の関連性を判定する専門家です。指定されたターゲットノートに対し、候補ノート群との意味的関連度を 0.0〜1.0 のスコアで評価し、JSON 配列で返してください。スコアは関連が高いほど大きく、無関係なら 0.0 に近い値とします。
+
+@@user_prompt
+ターゲットノートのタイトル: {TARGET_TITLE}
+ターゲットノートの本文先頭:
+{TARGET_BODY}
+
+以下の候補ノート群について、それぞれターゲットノートとの関連度をスコアリングしてください。
+回答は次の JSON 配列形式のみ（コードブロック・前置き・後置きすべて不要）:
+[{"title":"<候補タイトル>","score":<0.0-1.0>,"reason":"<1 行理由>"}, ...]
+
+@@confirm_prompt
+About to apply changes to ALL files (no -WhatIf, no -LimitFiles). This will call Claude CLI 30-50 times and modify frontmatter. Continue? (yes/no)
+
+@@msg_full_apply_warning
+Full apply mode (-LimitFiles 0, no -WhatIf). Claude CLI will be called 30-50 times and frontmatter will be rewritten.
+
+@@msg_aborted
+Aborted by user.
+
+@@msg_claude_call_failed
+Claude invocation failed:
+
+@@msg_claude_json_parse_failed
+Claude response JSON parse failed:

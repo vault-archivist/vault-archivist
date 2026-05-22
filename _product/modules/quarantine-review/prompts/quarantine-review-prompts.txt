@@ -1,0 +1,92 @@
+# quarantine-review-prompts.txt
+# B-method: external Japanese prompts/messages for quarantine-review.ps1
+# UTF-8 no BOM, line endings LF acceptable.
+# Each @@key sections start with @@<key> on its own line.
+
+@@quarantine_review_system
+あなたは Vault の機密情報スキャン誤検出を判定するアナリストです。`raw/.quarantine/` 配下に隔離されたファイル群を判定し、各ファイルを 3 区分に振り分けます: 「re_ingest_recommended（誤検出の可能性が高く、再 ingest を推奨）」「confirmed_sensitive（機密情報を含み、削除を推奨）」「user_review_required（判断が分かれる、または機密度が中程度）」。出力は JSON 配列のみとし、コードブロック・前置き・後置きを付けません。
+
+判定基準:
+- **re_ingest_recommended**: 検出パターン（メールアドレス / 電話番号 / 12 桁数字等）はあるが、文脈が公開情報・業務記事・技術文書であり、機密性は低い。例: 公開 Web 記事に含まれる @company.com、ニュース記事中の電話番号、URL 内のランダム ID が my_number と誤検出されたケース
+- **confirmed_sensitive**: 内容が明確に機密情報を含む。例: 個人情報（実在の個人名 + 連絡先）、社内 confidential 文書、未公開製品情報、給与・人事評価
+- **user_review_required**: 公開情報と機密情報の境界にあり、人手で判断すべき。例: 業務戦略文書だが redacted 済み、社内ブログだが公開可能か不明、グレーゾーンの内容
+
+迷ったら user_review_required に寄せず、明確に公開情報・誤検出と判断できれば re_ingest_recommended、明確に機密と判断できれば confirmed_sensitive を選ぶ。user_review_required は判断が真に分かれるケースに限定する。
+
+@@quarantine_review_user
+以下に `raw/.quarantine/` 配下に隔離されたファイル群を `--- file ---` 区切りで連結したテキストを渡します。各ファイルについて、上記基準で 3 区分のいずれかに判定してください。
+
+各ファイルのコンテキスト:
+- `filename`: ファイル名
+- `relpath`: Vault からの相対パス
+- `detected_patterns`: 検出された機密パターン名（複数あり得る）
+- `body_excerpt`: 本文の冒頭 600 文字
+
+出力は次の JSON 配列形式のみ:
+[
+  {"filename":"<ファイル名>","decision":"re_ingest_recommended","reason":"<判定根拠 1 行>"},
+  {"filename":"<ファイル名>","decision":"confirmed_sensitive","reason":"<判定根拠 1 行>"},
+  {"filename":"<ファイル名>","decision":"user_review_required","reason":"<判定根拠 1 行>"}
+]
+
+すべてのファイルに対して 1 件ずつ判定を返してください。decision 値は "re_ingest_recommended" / "confirmed_sensitive" / "user_review_required" のいずれかに厳密に一致させてください。
+
+@@quarantine_state_filename
+.quarantine-review-state.json
+
+@@quarantine_section_overview
+## quarantine-review 処理概要
+
+@@quarantine_section_breakdown
+## quarantine-review 振り分け結果
+
+@@quarantine_label_total
+quarantine 総数
+
+@@quarantine_label_re_ingest
+再 ingest 推奨（誤検出）
+
+@@quarantine_label_sensitive
+機密確定（削除推奨）
+
+@@quarantine_label_user_review
+ユーザー確認待ち
+
+@@quarantine_label_skipped
+判定スキップ（Claude 応答欠落）
+
+@@quarantine_section_user_review_list
+## quarantine ユーザー確認待ち一覧
+
+@@quarantine_section_re_ingest_list
+## quarantine 再 ingest 推奨ファイル（参考、確認不要）
+
+@@quarantine_section_sensitive_list
+## quarantine 機密確定ファイル（参考、確認不要）
+
+@@msg_quarantine_review_call_failed
+Quarantine-review Claude invocation failed:
+
+@@msg_quarantine_review_json_parse_failed
+Quarantine-review Claude response JSON parse failed:
+
+@@msg_quarantine_review_skipped
+SkipClaude モードのため、quarantine 自動振り分けはスキップしました。
+
+@@msg_quarantine_review_no_files
+quarantine 内のファイルが見つかりませんでした。処理対象なし。
+
+@@msg_quarantine_review_dry_run_header
+[DRY-RUN] 以下は処理予定です。実書込は行いません。
+
+@@log_label_quarantine_review
+quarantine 自動振り分け実行
+
+@@msg_re_ingest_done
+{0} 件を raw/inbox/ に再 ingest 用に戻しました（機密スキャン skip フラグ付き）。
+
+@@msg_sensitive_deleted
+{0} 件を機密確定として削除しました。
+
+@@msg_no_user_review_required
+ユーザー確認待ちのファイルはありません。すべて自動処理されました。

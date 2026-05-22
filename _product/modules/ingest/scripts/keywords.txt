@@ -1,0 +1,2 @@
+decisions:決定|決める|決めた|決定した|採用|採択|選定|選択|確定|承認|合意|同意|否決|却下|棄却|廃止|方針|戦略|アプローチ|計画|プラン|路線|方向性|推奨|提案|結論|判断|ルール|規則|規約|標準|基準|原則|確定版|最終版|正式|採用案|ADR|decided|approved|adopted|rejected|policy|principle|rule|decision
+analysis:調査|比較|評価|分析|検討|検証|考察|レビュー|研究|測定|統計|データ|根拠|エビデンス|示唆|傾向|相関|因果|research|analysis|compare|comparison|survey|investigation|evaluation|assessment|study|review

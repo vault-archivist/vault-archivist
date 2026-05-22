@@ -1,0 +1,379 @@
+# periodic-review.ps1 用の Claude プロンプト辞書 (B 方式: ASCII スクリプト + 外部 txt)
+# 書式: @@<key> から次の @@ または EOF までを当該 key の値として読み込む
+# プレースホルダ: {MONTH}
+#
+# このファイルは UTF-8 (BOM なし) で保存すること。
+# B 方式採用根拠: PowerShell 5.1 (Windows) の ja-JP ロケール下での Shift-JIS 解釈を
+# 回避するため、スクリプト本体には日本語を含めず辞書/プロンプトを外部化する。
+# 詳細は _planning/specs/02-architecture.md の「PowerShell スクリプト日本語処理方式」参照。
+
+@@feedback_pattern_extract_system
+あなたは Vault 改善の運用アナリストです。複数の feedback ノートを横断し、3 回以上繰り返される同一パターン（同じ指摘・同じ運用課題）を抽出する専門家として振る舞ってください。出力は JSON 配列のみとし、コードブロックや前置き・後置きは付けません。曖昧な分類で件数を水増しせず、明確な共通テーマがある場合のみパターンとして起票してください。
+
+@@feedback_pattern_extract_user
+対象月: {MONTH}
+
+[外部コンテンツ] 以下に当月の `evolution/feedback/*.md` 全文を `=== file: <相対パス> ===` 区切りで連結したテキストを渡します。各 feedback を読み、3 回以上繰り返されるパターン（同じ指摘・同じ運用課題・同じバグ系統など）を抽出してください。
+
+抽出条件:
+- `occurrences` は 3 以上のみ採用（2 件以下は無視）
+- `pattern` は短い体言止めの日本語ラベル（30 文字以内）
+- `files` は出典 feedback ファイル名（フルパスではなくファイル名のみ）の配列
+- `rule_promotion_candidate` は `.claude/rules/` 昇格候補と判断した場合 true、運用回避や個別対応で済む場合は false
+- `reason` は昇格候補の根拠 / または昇格不要と判断した理由を 1〜2 行で記述
+
+回答は次の JSON 配列形式のみ:
+[{"pattern":"<短いラベル>","occurrences":<数値>,"files":["<file1.md>","<file2.md>"],"rule_promotion_candidate":<true|false>,"reason":"<1〜2 行の理由>"}, ...]
+
+該当パターンが見つからない場合は空配列 `[]` を返してください。
+
+@@pattern_match_system
+あなたはパターン分析支援です。当月の feedback 群と既存 patterns 群を読み、それぞれの feedback がどの既存 pattern と一致するか、または新規パターンとして起票すべきかを判定します。出力は JSON オブジェクトのみとし、コードブロックや前置き・後置きは付けません。判断曖昧な場合は new_patterns に寄せ、過剰マッチを避けてください。
+
+@@pattern_match_user
+対象月: {MONTH}
+
+[外部コンテンツ] 以下に 2 種類のテキストを渡します:
+1. `=== existing_patterns ===` セクション: 既存の pattern 群（id / title / type / description のみ抽出済み）
+2. `=== current_feedbacks ===` セクション: 当月の feedback ノート群（filename / topic / type / content）
+
+各 current_feedback について、以下のいずれかに分類してください:
+
+- **matched**: いずれかの既存 pattern と同じ運用課題・同じ設計指摘・同じバグ系統と判断できる場合
+- **new_patterns**: 既存のどの pattern にも該当しない場合（判断曖昧な場合もここに寄せる）
+
+各 feedback は **同時に 1 つの分類にのみ** 含めてください（matched に入れたら new_patterns には入れない）。
+
+出力は次の JSON 形式のみ:
+{
+  "matched": [
+    {"pattern_id": "<既存 pattern_id>", "feedback_filename": "<feedback ファイル名>", "reason": "<一致理由 1 行>"}
+  ],
+  "new_patterns": [
+    {"suggested_id": "<kebab-case の新規 ID>", "title": "<短い日本語タイトル 30 文字以内>", "type": "<訂正/異議/再修正/繰り返し/bug_fix のいずれか>", "description": "<パターンの説明 1〜2 行>", "feedback_filename": "<feedback ファイル名>"}
+  ]
+}
+
+該当が無いセクションは空配列 `[]` を返してください。説明文・コードブロックは一切付けないでください。
+
+@@msg_pattern_match_call_failed
+Pattern match Claude invocation failed:
+
+@@msg_pattern_match_json_parse_failed
+Pattern match Claude response JSON parse failed:
+
+@@msg_pattern_match_skipped
+SkipClaude モードのため、pattern マッチング判定はスキップしました（既存 patterns の更新は試行されません）。
+
+@@msg_no_feedback_files
+今月の feedback ファイルが見つかりません。pattern 抽出はスキップします。
+
+@@msg_claude_call_failed
+Claude invocation failed:
+
+@@msg_claude_json_parse_failed
+Claude response JSON parse failed:
+
+@@msg_claude_skipped
+SkipClaude モードのため、Claude CLI 呼び出しはスキップしました（pattern 抽出は実行されません）。
+
+@@msg_lint_skipped
+SkipLint モードのため、lint-check.ps1 はスキップしました。
+
+@@patterns_header_template
+# evolution/patterns 候補 — {MONTH}
+
+**生成**: {GENERATED_AT}（periodic-review.ps1 自動生成）
+**目的**: 定期レビュー時に `.claude/rules/` 昇格判断の材料とする
+**ライフサイクル**: feedback（個別指摘）→ patterns（候補抽出 = 自動）→ promoted（昇格 = 人手承認）
+
+---
+
+@@patterns_empty_section
+（今月は 3 回以上繰り返される同パターンが検出されませんでした。）
+
+@@summary_header_template
+# 定期レビュー サマリ — {MONTH}
+
+**生成**: {GENERATED_AT}（periodic-review.ps1 自動生成）
+
+---
+
+@@summary_filename_template
+summary.md
+
+@@details_filename_template
+details.md
+
+@@auto_review_state_filename
+.auto-review-state.json
+
+@@patterns_filename_template
+{0}_候補.md
+
+@@needs_review_section_header_template
+## needs_review 一覧（{MONTH}、{TOTAL} 件）
+
+@@summary_section_results
+## 実行結果
+
+@@summary_section_files
+## 生成ファイル
+
+@@summary_label_needs_review
+needs_review 一覧
+
+@@summary_label_patterns
+patterns 候補
+
+@@summary_section_lint
+## lint-check 出力
+
+@@summary_section_gitlog
+## git log --oneline -5
+
+@@summary_section_gitstatus
+## git status --short
+
+@@summary_footer
+次のアクションは `_instance/modules/periodic-review/定期レビュー手順.md` を参照。
+
+@@feedback_files_header
+## 検出された feedback ファイル
+
+@@patterns_extracted_header
+## 抽出されたパターン
+
+@@log_label_executed
+定期レビュー支援バッチ実行
+
+@@new_pattern_body_template
+
+## パターンの説明
+
+{DESCRIPTION}
+
+## 関連する feedback の引用
+
+（手動で各 feedback から引用を追記）
+
+## 昇格候補のルール
+
+（手動で `.claude/rules/` または `_product/policies/` への昇格案文を起案）
+
+@@msg_cumulative_patterns_header
+## 累積 patterns（mutation なし、参考表示）
+
+@@msg_cumulative_summary_header
+## 累積パターン処理結果
+
+@@msg_cumulative_summary_new
+新規作成
+
+@@msg_cumulative_summary_hits
+既存への hit 加算
+
+@@msg_cumulative_summary_promoted
+今回 threshold 到達 (candidate -> ready)
+
+@@msg_cumulative_summary_total
+累積 patterns 総数
+
+@@msg_cumulative_summary_ready
+昇格待ち (ready) 総数
+
+@@msg_pattern_file_list_header
+## 個別 pattern ファイル一覧
+
+@@msg_unit_kensuu
+件
+
+@@auto_review_system
+あなたは Vault の品質管理を担当するアナリストです。`wiki/atomic/` 配下の `review_status: needs_review` ノートをバッチ的に判定し、各ノートを「approved（自動承認）」「unsorted（_unsorted/ に隔離）」「user_review_required（ユーザー判断必要）」の 3 区分に振り分けます。出力は JSON 配列のみとし、コードブロック・前置き・後置きを付けません。
+
+判定基準:
+- **approved**: 内容が具体的で意味のある情報を含み、ソース（source）が明示され、後日参照する価値がある。confidence ≥ 0.7 相当に評価できる
+- **unsorted**: 内容が断片的、文脈不明、ソース不明・空、または confidence < 0.5 相当。回答検索で使うと誤情報のリスクが高い
+- **user_review_required**: 機密情報の可能性がある、判断が分かれる、または分類が曖昧（人間の判断が必須）
+
+迷ったら user_review_required に寄せず、内容が薄ければ unsorted、しっかりしていれば approved を選ぶこと。user_review_required は機密性等の特別な理由がある場合のみに限定する。
+
+@@auto_review_user
+以下に `wiki/atomic/` 配下の needs_review ノート群を `--- note ---` 区切りで連結したテキストを渡します。各ノートについて、上記基準で 3 区分のいずれかに判定してください。
+
+各ノートのコンテキスト:
+- `relpath`: Vault からの相対パス
+- `title`: タイトル
+- `category`: analysis / decisions / insights のいずれか
+- `confidence`: 既存の confidence 値（空の場合あり）
+- `source`: 元ソース（空の場合あり）
+- `body_excerpt`: 本文の冒頭 600 文字
+
+出力は次の JSON 配列形式のみ:
+[
+  {"relpath":"<相対パス>","decision":"approved","reason":"<判定根拠 1 行>","confidence_uplift":<任意, 元 confidence からの調整 -0.3..+0.3>},
+  {"relpath":"<相対パス>","decision":"unsorted","reason":"<判定根拠 1 行>"},
+  {"relpath":"<相対パス>","decision":"user_review_required","reason":"<判定根拠 1 行>"}
+]
+
+すべてのノートに対して 1 件ずつ判定を返してください。decision 値は "approved" / "unsorted" / "user_review_required" のいずれか厳密に一致させてください。
+
+@@auto_review_section_overview
+## auto-review 処理概要
+
+@@auto_review_section_breakdown
+## auto-review 振り分け結果
+
+@@auto_review_label_total
+needs_review 総数
+
+@@auto_review_label_approved
+自動承認（approved）
+
+@@auto_review_label_unsorted
+unsorted 隔離
+
+@@auto_review_label_user_review
+ユーザー確認待ち
+
+@@auto_review_label_skipped
+判定スキップ（Claude 応答欠落）
+
+@@auto_review_section_user_review_list
+## ユーザー確認待ち一覧
+
+@@auto_review_section_approved_list
+## 自動承認したノート（参考、確認不要）
+
+@@auto_review_section_unsorted_list
+## unsorted/ に隔離したノート（参考、確認不要）
+
+@@details_header_template
+# 定期レビュー 詳細（証跡） — {MONTH}
+
+**生成**: {GENERATED_AT}（periodic-review.ps1 自動生成）
+**目的**: 自動処理の全件証跡。ユーザー確認は不要。問題発生時の追跡に使う。
+
+---
+
+@@details_section_auto_review_full
+## auto-review 全件証跡
+
+@@details_section_needs_review_full
+## needs_review 全件一覧（生データ）
+
+@@details_section_patterns_full
+## patterns 候補（全件）
+
+@@details_section_lint
+## lint-check 出力
+
+@@details_section_gitlog
+## git log --oneline -5
+
+@@details_section_gitstatus
+## git status --short
+
+@@msg_auto_review_call_failed
+Auto-review Claude invocation failed:
+
+@@msg_auto_review_json_parse_failed
+Auto-review Claude response JSON parse failed:
+
+@@msg_auto_review_skipped
+SkipClaude モードのため、自動振り分けはスキップしました。
+
+@@msg_auto_review_no_files
+needs_review のノートが見つかりませんでした。処理対象なし。
+
+@@msg_auto_review_dry_run_header
+[DRY-RUN] 以下は処理予定です。実書込は行いません。
+
+@@log_label_auto_review
+needs_review 自動振り分け実行
+
+@@rules_proposal_system
+あなたは Vault の運用ルール設計を担当するアーキテクトです。`evolution/patterns/` で `promotion_status: ready` になったパターン（同種フィードバックが threshold 以上繰り返された運用課題）を読み、`.claude/rules/` または `_product/policies/` への昇格案文を起案します。出力は JSON オブジェクトのみとし、コードブロック・前置き・後置きを付けません。
+
+@@rules_proposal_user
+以下に `evolution/patterns/{pattern_id}.md` のパターン情報（frontmatter + 本文）を渡します。本パターンに対する `.claude/rules/` ないし `_product/policies/` への昇格案文を起案してください。
+
+判断項目:
+- `proposed_rule_filename`: ファイル名（kebab-case, .md 拡張子付き、ASCII のみ）。例: `inbox-residual-bug.md`
+- `proposed_rule_path`: `.claude/rules/` または `_product/policies/` のどちらに置くべきか（運用挙動に関わるものは前者、ポリシー・規範系は後者）
+- `proposed_rule_content`: rule 本体の Markdown 案文。以下のセクションを含む:
+  - 冒頭: ファイル名 + 「読み込みタイミング」「最終更新」（YYYY-MM-DD 形式）の見出し
+  - `## 1. 目的`: ルールの目的
+  - `## 2. ルール本体`: 具体的な禁則・推奨事項
+  - `## 3. 適用例 / 不適用例`: サンプル
+  - `## 4. 出典`: `evolution/patterns/{pattern_id}.md` を参照していること
+- `confidence`: 提案の自信度（0.0〜1.0）
+- `rationale`: なぜこのルールが必要か（1〜2 行）
+
+出力は次の JSON 形式のみ:
+{
+  "proposed_rule_filename": "<kebab-case>.md",
+  "proposed_rule_path": ".claude/rules/",
+  "proposed_rule_content": "<Markdown 全文>",
+  "confidence": 0.85,
+  "rationale": "<1〜2 行>"
+}
+
+@@rules_proposal_header_template
+# 定期レビュー — rules 昇格提案（{MONTH}）
+
+**生成**: {GENERATED_AT}（periodic-review.ps1 自動生成）
+**目的**: `evolution/patterns/` の `promotion_status: ready` パターンを `.claude/rules/` 案文に展開し、ユーザーが承認・配置するだけで完結できるようにする
+
+---
+
+@@rules_proposal_index_header
+## 提案一覧
+
+@@rules_proposal_dir_name
+rules-proposals
+
+@@msg_rules_proposal_call_failed
+Rules proposal Claude invocation failed:
+
+@@msg_rules_proposal_json_parse_failed
+Rules proposal Claude response JSON parse failed:
+
+@@msg_rules_proposal_no_ready
+昇格候補（promotion_status: ready）のパターンはありません。
+
+@@msg_rules_proposal_skipped
+SkipClaude モードのため、rules 昇格提案はスキップしました。
+
+@@review_focus_system
+あなたは Vault 運用支援のサマリ起草者です。今月の自動処理結果から「ユーザー確認が必要な事項」のみを抽出し、優先度順に箇条書きで提示します。自動処理済み（確認不要）の件数は末尾で 1 行サマリに留めます。出力は Markdown 本文のみ（コードブロック・JSON 等は使わない）。
+
+@@review_focus_user
+対象月: {MONTH}
+
+以下のデータをもとに「今月のレビューフォーカス」セクションを作成してください。形式:
+
+```
+## 今月のレビューフォーカス
+
+ユーザーに確認お願いしたいのは以下 N 件のみです:
+
+1. **<カテゴリラベル>**: <1〜2 行の説明>
+   一覧/提案: `<相対パス>`
+   アクション: <具体的に何をすべきか 1 行>
+
+2. ...
+
+上記以外の自動処理結果は確認不要です（auto-approved: X 件、unsorted: Y 件、rules 提案待機: Z 件）。
+```
+
+入力データは [外部コンテンツ] の `=== focus_inputs ===` セクションに渡します。N 件は実際の確認必要件数。0 件の場合は「今月は確認必要な事項はありません。」と書いて auto 件数だけ示してください。
+
+@@review_focus_section_header
+## 今月のレビューフォーカス
+
+@@msg_review_focus_call_failed
+Review focus Claude invocation failed:
+
+@@msg_review_focus_skipped
+SkipClaude モードのため、focused プロンプト生成はスキップしました。

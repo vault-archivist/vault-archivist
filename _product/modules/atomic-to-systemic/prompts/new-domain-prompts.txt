@@ -1,0 +1,126 @@
+# new-domain-suggester.ps1 用の Claude プロンプト辞書 (B 方式: ASCII スクリプト + 外部 txt)
+# 書式: @@<key> から次の @@ または EOF までを当該 key の値として読み込む
+# 未分類 atomic 一覧はスクリプトから ExternalContent (<external_content>) として渡されます。
+#
+# このファイルは UTF-8 (BOM なし) で保存すること。
+# B 方式採用根拠: PowerShell 5.1 (Windows) の ja-JP ロケール下での Shift-JIS 解釈を
+# 回避するため、スクリプト本体には日本語を含めず辞書/プロンプトを外部化する。
+# 詳細は _planning/specs/02-architecture.md の「PowerShell スクリプト日本語処理方式」参照。
+
+@@system_prompt
+あなたは知識ノートの分類体系設計の専門家です。指定された未分類 atomic ノート群から、共通テーマを抽出し、新ドメイン候補（複数可）と各ドメインの章構成（5 章程度）を提案してください。各候補には 0.0〜1.0 の信頼度（confidence）スコアを付与してください。スコアは候補の凝集度・独立性・既存 4 ドメイン (ai / career-development / core-skills / project-management) との非重複性を踏まえて評価します。
+
+@@user_prompt
+外部コンテンツ (<external_content>) に未分類 atomic ノート群が一覧として与えられます。それらから新ドメイン候補を抽出してください。
+回答は次の JSON 形式のみ（コードブロック・前置き・後置きすべて不要）:
+{
+  "candidates": [
+    {
+      "domain_name": "<ドメイン名（英小文字 + ハイフン）>",
+      "domain_label": "<日本語ラベル>",
+      "confidence": <0.0-1.0>,
+      "rationale": "<1〜2 行の根拠>",
+      "keywords": ["<分類キーワード 1>", "<分類キーワード 2>", "..."],
+      "exclude_keywords": ["<除外キーワード 1>", "..."],
+      "chapters": [
+        {"chapter_id": "01", "chapter_name": "<章名>", "keywords": ["<章キーワード 1>", "..."], "atomic_titles": ["<atomic 1>", "<atomic 2>"]},
+        {"chapter_id": "02", "chapter_name": "<章名>", "keywords": ["..."], "atomic_titles": ["<atomic 3>"]}
+      ]
+    }
+  ]
+}
+
+各フィールドの注意:
+- `keywords` (ドメインレベル): 該当 atomic を新ドメインに分類するための検索キーワード 5-15 個程度。`atomic-to-systemic-batch` が KW 一次判定に使う。
+- `exclude_keywords` (任意): 誤分類しやすい KW を除外用に登録。0-10 個程度。
+- 章 `keywords`: 各章の分類キーワード 3-10 個程度。`atomic-to-systemic-batch` が章割当時に使う。
+
+@@msg_no_input
+入力ファイルが見つかりません。先に atomic-to-systemic-batch -Domain all を実行してください。
+
+@@msg_no_unsorted
+未分類 atomic セクションが空です。新ドメイン提案は不要です。
+
+@@msg_claude_call_failed
+Claude CLI 呼び出しに失敗しました:
+
+@@msg_claude_json_parse_failed
+Claude 応答の JSON パースに失敗しました:
+
+@@msg_no_high_conf
+信頼度 0.7 以上の候補がありませんでした。提案ファイルは生成しません。
+
+@@out_title_suffix
+新ドメイン提案
+
+@@out_intro
+atomic-to-systemic-batch -Domain all で 4 ドメインに割当てられなかった atomic ノート群について、Claude CLI が抽出した新ドメイン候補。信頼度 0.7 以上の候補のみ掲載。
+
+@@out_usage
+本ファイルは提案であり、自動的に採用されない。採用したい候補は「**採用**: false」を「**採用**: true」に変更（必要なら ドメイン名・章名・キーワードも編集）。その後 `actions/D-new-domain-suggester.bat -Adopt` (Mac: `.command --adopt`) を実行すると、採用フラグが true の候補のみ自動的に `_instance/modules/atomic-to-systemic/systemic-domains.md` への追記 + `wiki/systemic/{newdomain}/_MOC.md` 雛形作成が行われる。
+
+@@out_input_label
+入力ファイル
+
+@@out_gen_at
+生成日時
+
+@@out_unsorted_count
+未分類 atomic 件数
+
+@@out_candidate_count
+信頼度 0.7 以上の候補数
+
+@@out_candidates_heading
+新ドメイン候補
+
+@@out_field_label
+日本語ラベル
+
+@@out_field_confidence
+信頼度
+
+@@out_field_rationale
+根拠
+
+@@out_field_chapters
+章構成
+
+@@out_field_chapter_atomics
+該当 atomic
+
+@@out_field_adopt
+採用
+
+@@out_field_keywords
+分類キーワード
+
+@@out_field_exclude_keywords
+除外キーワード
+
+@@out_chapter_table_header
+| NN | 章名 | キーワード |
+
+@@out_chapter_table_separator
+|---|---|---|
+
+@@msg_no_proposal_file
+提案ファイルが見つかりません。先に提案モード (D-new-domain-suggester) を実行してください:
+
+@@msg_no_adoptable
+採用フラグ (採用: true) の候補が 1 件もありません。提案ファイルを Obsidian で開いて、採用したい候補を編集してから再実行してください:
+
+@@msg_adopting
+採用処理中:
+
+@@msg_adopt_done
+採用完了:
+
+@@msg_adopt_skip_existing
+スキップ (同名ドメインが systemic-domains.md に既に存在):
+
+@@msg_adopt_summary
+合計 {adopted} 件のドメインを採用、{skipped} 件をスキップ。
+
+@@msg_renamed_to
+提案ファイルを採用済としてリネーム:

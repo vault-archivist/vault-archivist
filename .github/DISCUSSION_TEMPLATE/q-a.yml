@@ -1,0 +1,21 @@
+title: "[Q&A] "
+labels: ["q-and-a"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask anything about Vault Archivist — setup, usage, troubleshooting, integrations.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Describe your question clearly. Include OS, Vault Archivist version, and any error messages.
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-tried
+    attributes:
+      label: What have you tried?
+      description: Any troubleshooting steps you've already attempted?

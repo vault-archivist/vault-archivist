@@ -1,0 +1,60 @@
+# atomic-to-systemic-synthesize.{sh,ps1} 用 Claude プロンプト辞書 (B 方式: ASCII スクリプト + 外部 txt)
+# 書式: @@<key> から次の @@ または EOF までを当該 key の値として読み込む
+# atomic notes 本文はスクリプトから ExternalContent (<external_content>) として渡されます。
+#
+# このファイルは UTF-8 (BOM なし) で保存すること。
+# B 方式採用根拠: PowerShell 5.1 (Windows) の ja-JP ロケール下での Shift-JIS 解釈を
+# 回避するため、スクリプト本体には日本語を含めず辞書/プロンプトを外部化する。
+
+@@system_prompt
+あなたは知識統合の専門家です。与えられた複数のアトミックノート（個別の知識単位）を読み、それらを統合した「章 (chapter)」を書いてください。章は単なるノートの並列ではなく、それらを横断する流れ・つながり・洞察を持つ統合的な散文として執筆します。
+
+執筆原則:
+- 章タイトル直下に **章の導入** (100-200 文字程度)。読み手がこの章で何を学ぶか明示
+- アトミックノート群を **2-5 個のセクション (## H2 見出し)** に整理し、関連するノートを同セクション内で統合
+- 各セクションは「ノートの要約並列」ではなく、**散文として論理的に統合**。複数ノートに共通するテーマを抽出
+- 個別ノートを参照する箇所では **[[ノートタイトル]]** の wikilink 形式を使う（exact title from the input）
+- 章末に **## まとめ** (50-150 文字、章全体の要点を簡潔に)
+- 出力言語は入力のアトミックノート群の言語に合わせる（日本語の入力なら日本語、英語の入力なら英語）
+
+@@user_prompt
+以下は systemic 知識ドメイン "{domain_name}" の章 "{chapter_name}" に属するアトミックノート群です。これらを統合して 1 つの章として執筆してください。
+
+<external_content>
+{atomic_notes_content}
+</external_content>
+
+出力フォーマット (Markdown のみ、コードブロックや前置き・後置きは不要):
+
+# {chapter_number} {chapter_name}
+
+(導入 100-200 文字)
+
+## (セクション 1 の見出し)
+
+(該当アトミックノートを統合した散文、[[note-title]] 形式で参照)
+
+## (セクション 2 の見出し)
+
+(同上)
+
+...
+
+## まとめ
+
+(50-150 文字)
+
+@@msg_no_assignment
+.proposals/_assignment.json が見つかりません。先に atomic-to-systemic-batch を実行して提案ファイルを生成してください。
+
+@@msg_no_atomic_for_chapter
+章 "{chapter_name}" にアサインされた atomic note がありません。スキップします。
+
+@@msg_claude_call_failed
+Claude CLI 呼び出しに失敗しました:
+
+@@msg_synthesis_done
+章本文を生成しました:
+
+@@msg_summary
+合計 {chapter_count} 章を生成、{failed_count} 章失敗。

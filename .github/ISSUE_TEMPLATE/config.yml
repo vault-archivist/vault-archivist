@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 General Q&A / Discussion
+    url: https://github.com/vault-archivist/vault-archivist/discussions
+    about: For general questions, setup help, or sharing your use case, please post in Discussions.
+  - name: 📧 Email (Commercial / Sensitive)
+    url: mailto:hello.vault.archivist@gmail.com
+    about: For commercial inquiries or confidential discussions, email directly.
+  - name: 📖 Documentation
+    url: https://github.com/vault-archivist/vault-archivist/blob/main/_onboarding/troubleshooting.md
+    about: Check the troubleshooting guide and quickstart before opening an issue.

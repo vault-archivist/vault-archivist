@@ -1,0 +1,20 @@
+# atomic-to-systemic-batch / new-domain-suggester 用 メッセージ辞書 (B 方式)
+# 書式: msg:<id>:<text>
+# 文字コード: UTF-8 (BOM なし)
+# 設計: スクリプト本体は ASCII 維持 (PowerShell 5.1 ja-JP 安全)、日本語メッセージは本ファイル経由で外部ロード
+#
+msg:newdomain/title_suffix:新ドメイン候補（atomic-to-systemic 未分類集計）
+msg:newdomain/heading:新ドメイン候補
+msg:newdomain/intro:atomic-to-systemic-batch で採用者定義の既存ドメインのいずれにも信頼度 0.8 以上で割当てられなかった atomic ノートを集計（v6.0 案 A 仕様）。
+msg:newdomain/usage:F-C1g（新ドメイン提案バッチ）の前段入力。これらの atomic 群が一定数を超えた場合、新ドメイン追加を検討する。
+msg:newdomain/gen_at:生成日時
+msg:newdomain/total:atomic 総数
+msg:newdomain/unsorted:未分類
+msg:newdomain/unsorted_count_unit:件
+msg:newdomain/list_heading:未分類 atomic 一覧
+msg:newdomain/tag_heading:tag 頻度（新ドメイン候補のヒント）
+msg:newdomain/tag_col:tag
+msg:newdomain/count_col:件数
+msg:newdomain/seed_heading:ドメイン候補シード（手動レビュー）
+msg:newdomain/seed_business:**法人設立 / 起業 / 税務** ドメイン (`wiki/systemic/business-setup/` 等): 法人設立、消費税、共済、社会保険、ADR 等のノートが集中
+msg:newdomain/seed_none:(自動シード抽出なし — 上記未分類一覧と tag 頻度から手動でドメイン候補を抽出してください)

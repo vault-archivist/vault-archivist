@@ -1,0 +1,64 @@
+name: 💼 Commercial / Organizational Use Inquiry
+description: For commercial use, organizational deployment, or alternative licensing
+title: "[Commercial] "
+labels: ["commercial", "needs-response"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Vault Archivist is licensed under PolyForm Noncommercial 1.0.0 — free for personal, educational, research, and noncommercial use.
+
+        For commercial use, organizational rollout at for-profit companies, SaaS embedding, or alternative licensing terms, please use this template **or** email directly: <hello.vault.archivist@gmail.com>
+
+        ⚠️ **Sensitive details**: If your inquiry involves confidential business info, please email instead of using a public Issue.
+
+  - type: input
+    id: org
+    attributes:
+      label: Organization (optional)
+      description: Company / nonprofit / institution name
+      placeholder: "Acme Corp / Tokyo University / Just me"
+
+  - type: dropdown
+    id: use-case
+    attributes:
+      label: Use case
+      options:
+        - Internal company tool (for-profit)
+        - SaaS / hosted service embedding
+        - Resale / distribution as part of a product
+        - Custom modification + commercial distribution
+        - Other (specify in description)
+    validations:
+      required: true
+
+  - type: input
+    id: team-size
+    attributes:
+      label: Estimated team / user count
+      placeholder: "5-10 users / 100+ users / Enterprise"
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Use case details
+      description: Briefly describe how you want to use Vault Archivist commercially.
+      placeholder: |
+        We want to deploy Vault Archivist for our knowledge management team of ~20 people.
+        Specifically, we'd use the ingest + wikilink modules to process internal documents.
+    validations:
+      required: true
+
+  - type: input
+    id: contact
+    attributes:
+      label: Preferred contact (email recommended for confidential discussions)
+      placeholder: "your.email@company.com"
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+        **Next steps**: We'll respond within 5 business days with terms, pricing (if applicable), or a request for more information.
+
+        For urgent inquiries, email <hello.vault.archivist@gmail.com> directly.

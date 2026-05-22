@@ -1,0 +1,18 @@
+# Vault Archivist sponsorship configuration
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
+
+# GitHub Sponsors (Personal maintainer account)
+# Note: GitHub Sponsors profile must be set up in account settings before this displays
+github: [vault-archivist-dev]
+
+# Other funding platforms (uncomment and configure as needed)
+# patreon: vault_archivist
+# open_collective: vault-archivist
+# ko_fi: vault_archivist
+# tidelift: # npm/vault-archivist
+# community_bridge: # CommunityBridge project name
+# liberapay: vault-archivist
+# issuehunt: vault-archivist
+# otechie: vault-archivist
+# lfx_crowdfunding: # LFX Crowdfunding project slug
+# custom: ['https://example.com/donate']
