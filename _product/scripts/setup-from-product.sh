@@ -128,23 +128,23 @@ fi
 # Ensure workspace/attachments/ directory exists
 mkdir -p "${VAULT}/workspace/attachments"
 
-# Patch CLAUDE.md L11-13 example Vault paths with the actual paths
-# (eliminates LLM token waste from Claude guessing wrong Vault paths)
+# Patch CLAUDE.md L11-13 — replace the Mac example path with the actual
+# Mac path of this device. The Windows line is left as a placeholder so
+# that when the adopter runs setup-from-product.ps1 on Windows, that
+# script can fill in the Windows-side username/vault. This prevents
+# Mac-side whoami from leaking into the Windows path.
 CLAUDE_MD="${VAULT}/CLAUDE.md"
 if [[ -f "${CLAUDE_MD}" ]]; then
     USERNAME_VAL="$(whoami 2>/dev/null || echo user)"
     VAULT_NAME="$(basename "${VAULT}")"
-    # Mac line: - Mac: `/Users/{username}/Obsidian-Top/`
-    # Win line: - Windows: `C:\Users\{username}\Obsidian-Top\`
-    # Replace if the placeholder pattern is still present
     if grep -q '`/Users/{username}/' "${CLAUDE_MD}" 2>/dev/null; then
-        # Use a different sed delimiter (#) because the path contains slashes
+        # Use a different sed delimiter (#) because the Mac path contains slashes.
+        # Only the Mac line is patched here.
         sed -i.bak \
             -e "s#\`/Users/{username}/[^/]*/\`#\`/Users/${USERNAME_VAL}/${VAULT_NAME}/\`#g" \
-            -e "s#\`C:\\\\Users\\\\{username}\\\\[^\\\\]*\\\\\`#\`C:\\\\Users\\\\${USERNAME_VAL}\\\\${VAULT_NAME}\\\\\`#g" \
             "${CLAUDE_MD}"
         rm -f "${CLAUDE_MD}.bak"
-        echo "  ~ CLAUDE.md (example Vault paths replaced with actual: ${VAULT_NAME})"
+        echo "  ~ CLAUDE.md (Mac example path -> /Users/${USERNAME_VAL}/${VAULT_NAME}/)"
     fi
 fi
 

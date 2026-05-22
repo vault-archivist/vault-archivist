@@ -207,27 +207,25 @@ if (-not (Test-Path -LiteralPath $attachmentDir)) {
     Write-Host "  + workspace/attachments/"
 }
 
-# ----- 3.6. Patch CLAUDE.md L11-13 example Vault paths with actual paths -----
-# (eliminates LLM token waste from Claude guessing wrong Vault paths)
+# ----- 3.6. Patch CLAUDE.md L11-13 — replace the Windows example path with the
+# actual Windows path of this device. The Mac line is left as a placeholder so
+# that when the adopter runs setup-from-product.sh on Mac, that script can fill
+# in the Mac-side username/vault. This prevents Windows username from leaking
+# into the Mac path.
 $claudeMdPath = Join-Path $VaultPath "CLAUDE.md"
 if (Test-Path -LiteralPath $claudeMdPath) {
     $usernameVal = $env:USERNAME
     if (-not $usernameVal) { $usernameVal = "user" }
     $vaultName = Split-Path -Leaf $VaultPath
     $content = Get-Content -LiteralPath $claudeMdPath -Raw -Encoding UTF8
-    if ($content -match '`/Users/\{username\}/') {
-        $content = [regex]::Replace(
-            $content,
-            '`/Users/\{username\}/[^/]*/`',
-            "``/Users/$usernameVal/$vaultName/``"
-        )
+    if ($content -match '`C:\\Users\\\{username\}\\') {
         $content = [regex]::Replace(
             $content,
             '`C:\\Users\\\{username\}\\[^\\]*\\`',
             "``C:\Users\$usernameVal\$vaultName\``"
         )
         Set-Content -LiteralPath $claudeMdPath -Value $content -Encoding UTF8 -NoNewline
-        Write-Host "  ~ CLAUDE.md (example Vault paths replaced with actual: $vaultName)"
+        Write-Host "  ~ CLAUDE.md (Windows example path -> C:\Users\$usernameVal\$vaultName\)"
     }
 }
 
