@@ -99,7 +99,8 @@ Obsidian 内のリンクから `.bat` / `.command` を起動すると、Obsidian
 | 9 | `9-lint.bat` | Vault 整合性チェック | 定期レビュー時 / 構造変更後 |
 | A | `A-periodic-review.bat` | 定期レビュー支援（needs_review 一覧 / feedback パターン抽出 / Git スナップショット）| 定期 |
 | C | `C-gateway.bat` | ゲートウェイフォルダ → raw/inbox/ 移送 | ゲートウェイフォルダにファイル置いたあと |
-| D | `D-new-domain-suggester.bat` | 新ドメイン候補抽出（既定）+ `-Adopt` で採用（ユーザーの `_instance/.../systemic-domains.md` に追記）| 定期レビュー時 / 採用判断後 |
+| D | `D-new-domain-suggester.bat` | 新ドメイン候補を提案ファイルとして抽出 | 定期レビュー時 |
+| D-adopt | `D-new-domain-suggester-adopt.bat` | 提案ファイル内の「採用: true」候補のみを `_instance/.../systemic-domains.md` に追記 + `wiki/systemic/{newdomain}/_MOC.md` 雛形作成 | 提案ファイル編集後 |
 
 > **補助ランチャーについて**: `actions/` フォルダには上記以外にも `B-git-commit` / `E-auto-review` / `E2-quarantine-review` / `F-tags-backfill` / `G-image-ocr` 等の補助ランチャーが配置されています。これらは通常運用では使用不要のメンテナンス用です。
 
@@ -721,7 +722,7 @@ Obsidian で `evolution/patterns/{YYYY-MM}_新ドメイン提案.md` を開き�
 
 ### Step 3: 採用バッチを実行
 
-`actions/D-new-domain-suggester` を採用モードで実行（Win: `D-new-domain-suggester.bat -Adopt` / Mac: `D-new-domain-suggester.command --adopt`）すると、**採用: true の候補のみ** が自動的に:
+`actions/D-new-domain-suggester-adopt`（Mac: `.command` / Win: `.bat`）をダブルクリック、または `D-new-domain-suggester` を採用モードで直接実行（Win: `D-new-domain-suggester.bat -Adopt` / Mac: `D-new-domain-suggester.command --adopt`）すると、**採用: true の候補のみ** が自動的に:
 
 1. `_instance/modules/atomic-to-systemic/systemic-domains.md` に新ドメインセクション追記
 2. `wiki/systemic/{newdomain}/` フォルダ作成

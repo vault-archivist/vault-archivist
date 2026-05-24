@@ -99,7 +99,8 @@ The table below shows Windows `.bat` names (Mac users should read them as `.comm
 | 9 | `9-lint.bat` | Vault integrity check | During periodic review / after structural changes |
 | A | `A-periodic-review.bat` | Periodic review support (needs_review list / feedback pattern extraction / Git snapshot) | Periodic |
 | C | `C-gateway.bat` | Move files from gateway folder → `raw/inbox/` | After dropping files into the gateway folder |
-| D | `D-new-domain-suggester.bat` | Suggest new domain candidates (default) + `-Adopt` to adopt (appends to your `_instance/.../systemic-domains.md`) | During periodic review / after adoption decision |
+| D | `D-new-domain-suggester.bat` | Suggest new domain candidates into a proposal file | During periodic review |
+| D-adopt | `D-new-domain-suggester-adopt.bat` | Adopt only the proposal entries marked `採用: true` — append to `_instance/.../systemic-domains.md` + create `wiki/systemic/{newdomain}/_MOC.md` template | After editing proposal file |
 
 > **About auxiliary launchers**: The `actions/` folder also contains auxiliary launchers such as `B-git-commit` / `E-auto-review` / `E2-quarantine-review` / `F-tags-backfill` / `G-image-ocr`. These are maintenance-only and not needed for normal operation.
 
@@ -720,7 +721,7 @@ To reject a candidate, leave `false` or delete the entire `### Domain name: ...`
 
 ### Step 3: Run the adoption batch
 
-Run `actions/D-new-domain-suggester` in adopt mode (Win: `D-new-domain-suggester.bat -Adopt` / Mac: `D-new-domain-suggester.command --adopt`). Only **candidates with adopt: true** are processed automatically:
+Double-click `actions/D-new-domain-suggester-adopt` (Mac: `.command` / Win: `.bat`), or run `D-new-domain-suggester` in adopt mode directly (Win: `D-new-domain-suggester.bat -Adopt` / Mac: `D-new-domain-suggester.command --adopt`). Only **candidates with adopt: true** are processed automatically:
 
 1. Append the new domain section to `_instance/modules/atomic-to-systemic/systemic-domains.md`.
 2. Create the `wiki/systemic/{newdomain}/` folder.
