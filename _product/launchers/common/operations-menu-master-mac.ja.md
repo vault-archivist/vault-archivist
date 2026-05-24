@@ -2,7 +2,7 @@
 title: 操作メニュー（Master / macOS）
 type: launcher-hub
 created: 2026-05-09
-updated: 2026-05-20
+updated: 2026-05-22
 os: macos
 ---
 
@@ -11,21 +11,22 @@ os: macos
 > **Languages: 🇬🇧 [English](operations-menu-master-mac.md) | 🇯🇵 日本語**
 
 Vault の各種操作を一覧する **入口** です。各バッチを Obsidian 内のリンクからクリック起動できます。
+**節番号 (1.1, 1.2, ...) がそのまま推奨実行順序** です。上から順に実行すれば定期レビューが一巡します。複数行の表では `ステップ` 列 (①②③) が表内の順序を表します。
 
 ## クイックリファレンス（よく使う 3 操作）
 
-| 操作 | 用途 | 起動 |
-|---|---|---|
-| **1-ingest** | ファイル投入後の取り込み | [実行](1-ingest.command) |
-| **A-periodic-review** | 定期レビュー支援 | [実行](A-periodic-review.command) |
-| **D-new-domain-suggester** | 新ドメイン提案 / `-Adopt` で採用 | [実行](D-new-domain-suggester.command) |
+| 操作 | コマンド |
+|---|---|
+| ファイル投入後の取り込み | [`1-ingest`](1-ingest.command) |
+| 定期レビュー支援 | [`A-periodic-review`](A-periodic-review.command) |
+| 新ドメイン提案（採用は §1.4 ⑤） | [`D-new-domain-suggester`](D-new-domain-suggester.command) |
 
 <details>
 <summary>📖 操作の基礎知識（初回のみ参照、慣れたら閉じておく）</summary>
 
 ### 起動方法
 
-各操作の「実行」リンクをクリックすると、対応する `.command` が macOS の Terminal で起動します。
+各操作の「コマンド」リンクをクリックすると、対応する `.command` が macOS の Terminal で起動します。
 
 ### 初回クリック時の確認ダイアログ
 
@@ -62,107 +63,78 @@ chmod +x ~/Obsidian-Top/actions/*.command
 
 外部素材を `raw/inbox/` に集約する経路。
 
-| 順序 | 操作 | 用途 | 推奨タイミング | 起動 |
-|---|---|---|---|---|
-| C | gateway | `~/Obsidian-Inbox/` のファイルを `raw/inbox/` に転送（手動投入の補助、通常は 1-ingest が自動実行）| inbox 経路の検証時のみ | [実行](C-gateway.command) |
+| 操作 | 推奨タイミング | コマンド |
+|---|---|---|
+| `~/Obsidian-Inbox/` のファイルを `raw/inbox/` に転送（手動投入の補助、通常は 1-ingest が自動実行）| inbox 経路の検証時のみ | [`C-gateway`](C-gateway.command) |
 
 > ℹ️ macOS では LaunchAgent 経由の常駐自動起動も任意で選択可能（詳細は `_onboarding/operations-manual.ja.md` §1.C 方法 3）。
 
 ### 1.2 メイン知識化（必須）
 
-| 順序 | 操作 | 用途 | 推奨タイミング | 起動 |
-|---|---|---|---|---|
-| 1 | ingest | `~/Obsidian-Inbox/` → `raw/inbox/` 転送 + `wiki/atomic/` 変換 + 画像 OCR まで一括実行 | 投入後（都度） | [実行](1-ingest.command) |
+投入された素材を一括で atomic 知識へ変換する基本フロー。
+
+| 操作 | 推奨タイミング | コマンド |
+|---|---|---|
+| `~/Obsidian-Inbox/` → `raw/inbox/` 転送 + `wiki/atomic/` 変換 + 画像 OCR まで一括実行 | 投入後（都度） | [`1-ingest`](1-ingest.command) |
 
 ### 1.3 補助知識化（任意モジュール）
 
-メインフローを補完する任意モジュール群。必要に応じて `enable-modules.sh --add` で有効化。
+メインフローを補完する任意モジュール群。
 
-| 順序 | 操作 | 用途 | 推奨タイミング | 起動 |
-|---|---|---|---|---|
-| 5 | comment-scan | wiki 内 `%% @claude:* %%` コメントを処理する | コメント記入後 | [実行](5-comment-scan.command) |
+| 操作 | 推奨タイミング | コマンド |
+|---|---|---|
+| wiki 内 `%% @claude:* %%` コメントを処理する | コメント記入後 | [`5-comment-scan`](5-comment-scan.command) |
 
 ### 1.4 体系化（systemic）
 
-atomic を採用者定義のドメイン・章へ体系化する。
+atomic を採用者定義のドメイン・章へ体系化する。ドメイン分類 → 章本文 AI 統合 → 新ドメイン提案・採用 まで一連で扱う。
 
-| 順序 | 操作 | 用途 | 推奨タイミング | 起動 |
-|---|---|---|---|---|
-| 3 | atomic-to-systemic | ドメイン分類 + 章割当（信頼度 ≥ 0.8 のみ自動採用、案 A）| 定期レビュー時 | [実行](3-atomic-to-systemic.command) |
-| 3a | atomic-to-systemic-synthesize | 各章にアサインされた atomic を AI で章本文に統合 → `wiki/systemic/{domain}/{NN}_{name}.md` 直接配置 | 3 の後 | [実行](3a-atomic-to-systemic-synthesize.command) |
-| D | new-domain-suggester（提案）| 新ドメイン候補を提案ファイル `evolution/patterns/{YYYY-MM}_新ドメイン提案.md` として生成 | 定期レビュー時 | [実行](D-new-domain-suggester.command) |
-| D | new-domain-suggester `-Adopt`（採用）| 提案ファイル内 「採用: true」候補のみ `_instance/.../systemic-domains.md` に追記 + `wiki/systemic/{newdomain}/_MOC.md` 雛形作成 | 提案ファイル編集後 | (引数 `-Adopt` 付きで直接実行) |
-
----
-
-## 2. 体系的知識の活用
-
-成果物のライフサイクル管理。
-
-| 順序 | 操作 | 用途 | 推奨タイミング | 起動 |
-|---|---|---|---|---|
-| 7 | output | `output/` 配下のメタデータと状態（draft / review / approved / superseded）を整理 | 成果物作成後 | [実行](7-output.command) |
+| ステップ | 操作 | 推奨タイミング | コマンド |
+|---|---|---|---|
+| ① | ドメイン分類 + 章割当（信頼度 ≥ 0.8 のみ自動採用、案 A）| 定期レビュー時 | [`3-atomic-to-systemic`](3-atomic-to-systemic.command) |
+| ② | 各章にアサインされた atomic を AI で章本文に統合 → `wiki/systemic/{domain}/{NN}_{name}.md` 直接配置 | ① の後 | [`3a-atomic-to-systemic-synthesize`](3a-atomic-to-systemic-synthesize.command) |
+| ③ | 新ドメイン候補を提案ファイル `evolution/patterns/{YYYY-MM}_新ドメイン提案.md` として生成 | 定期レビュー時 | [`D1-new-domain-suggester`（提案）](D-new-domain-suggester.command) |
+| ④ ⏸ | Obsidian で提案ファイルを開き、採用候補の `採用: false` を `採用: true` に編集 | ③ の後 | （人手）— |
+| ⑤ | 「採用: true」候補のみ `_instance/.../systemic-domains.md` に追記 + `wiki/systemic/{newdomain}/_MOC.md` 雛形作成 | ④ の後 | [`D2-new-domain-suggester`（採用）](D-new-domain-suggester-adopt.command) |
 
 ---
 
-## 3. 品質管理・定期レビュー
-
-知識の品質を維持・向上するためのレビュー支援。
-
-### 3.1 自動振り分け（A の前に実行）
-
-| 順序 | 操作 | 用途 | 推奨タイミング | 起動 |
-|---|---|---|---|---|
-| E | auto-review | `wiki/atomic/` の `needs_review` を Claude が一括判定し approved / unsorted / ユーザー確認待ちに自動振り分け | 定期レビュー時（A の前）| [実行](E-auto-review.command) |
-| E2 | quarantine-review | `raw/.quarantine/` を Claude が一括判定し 再 ingest 推奨 / 機密確定 / ユーザー確認待ちに自動振り分け | 定期レビュー時（A の前）| [実行](E2-quarantine-review.command) |
-
-### 3.2 レビュー支援
-
-| 順序 | 操作 | 用途 | 推奨タイミング | 起動 |
-|---|---|---|---|---|
-| 2 | wikilink | 単一知識（atomic）ノート間の関連リンクを構築する | 定期レビュー時 | [実行](2-wikilink.command) |
-| F | tags-backfill | 既存 `wiki/atomic/` ノートのうち `tags: []` のものを Claude CLI で遡及付与 | 既存ノートのタグなしが多い時 | [実行](F-tags-backfill.command) |
-| A | periodic-review | 定期レビュー支援（needs_review 一覧 / feedback パターン抽出 / rules 昇格提案 / focused サマリ / Git スナップショット）| 定期レビュー時 | [実行](A-periodic-review.command) |
-
----
-
-## 4. マルチデバイス連携
+## 2. マルチデバイス連携
 
 複数デバイスでマスター / サブ運用する場合のみ。
 
-| 順序 | 操作 | 用途 | 推奨タイミング | 起動 |
-|---|---|---|---|---|
-| 8 | rules-mirror | `.claude/rules/` をメイン PC からサブ PC へ単方向同期する | rules 変更後 | [実行](8-rules-mirror.command) |
+| 操作 | 推奨タイミング | コマンド |
+|---|---|---|
+| `.claude/rules/` をメイン PC からサブ PC へ単方向同期する | rules 変更後 | [`8-rules-mirror`](8-rules-mirror.command) |
 
 ---
 
-## 推奨実行順序（定期レビュー時）
+## 3. 品質管理
 
-```
-[投入]    1. C-gateway（必要時のみ）
-          ↓
-[取込]    2. 1-ingest                — 未処理素材を取り込む
-          ↓
-[補助]    3. 5-comment-scan          — @claude: コメント駆動を処理
-          ↓
-[体系化]  4. 3-atomic-to-systemic    — ドメイン分類 + 章割当
-          5. 3a-...-synthesize       — 章本文 AI 執筆
-          6. D-new-domain-suggester  — 新ドメイン候補を提案ファイルとして出力
-          7. (人手)                  — 提案ファイルを Obsidian で編集、採用候補に「採用: true」設定
-          8. D-new-domain-suggester -Adopt — `_instance/.../systemic-domains.md` 追記 + 新ドメインフォルダ作成
-          ↓
-[品質]    9. E-auto-review           — needs_review 自動振り分け
-         10. E2-quarantine-review    — quarantine 自動振り分け
-         11. 2-wikilink              — atomic 間のリンク再構築（新規 atomic が増えたため）
-         12. F-tags-backfill         — タグ無し atomic の遡及補完
-         13. A-periodic-review       — レビュー支援を生成
-          ↓
-[人手]   14. (人手)                  — evolution/reviews/{YYYY-MM}/summary.md の user_review_required と rules-proposals/ を確認
-```
+知識の品質を維持・向上させ、成果物まで管理する一連の運用。**節番号順 (3.1 → 3.2 → 3.3) で実行すれば定期レビューが完結します。**
 
-> 📝 **メンテナンス系（任意）**: `9-lint` (スクリプト品質チェック、開発者向け) と `G-image-ocr` (画像のみ再処理、通常 1-ingest が自動実行) は採用者の通常運用では不要のため操作メニューには載せていません。必要時は `actions/9-lint.command` / `actions/G-image-ocr.command` を直接実行してください。
->
-> 📝 **将来の改善**: 月次定型作業 (E → E2 → A 等) を 1 つのバッチで完結する `M-monthly-review` 統合バッチを BL-41 として検討中（v1.0.0 launch 後）。
+### 3.1 レビュー
+
+| ステップ | 操作 | 推奨タイミング | コマンド |
+|---|---|---|---|
+| ① | `wiki/atomic/` の `needs_review` を Claude が一括判定し approved / unsorted / ユーザー確認待ちに自動振り分け | 定期レビュー時 | [`E-auto-review`](E-auto-review.command) |
+| ② | `raw/.quarantine/` を Claude が一括判定し 再 ingest 推奨 / 機密確定 / ユーザー確認待ちに自動振り分け | 定期レビュー時 | [`E2-quarantine-review`](E2-quarantine-review.command) |
+| ③ | 定期レビュー支援（needs_review 一覧 / feedback パターン抽出 / rules 昇格提案 / focused サマリ / Git スナップショット）| 定期レビュー時 | [`A-periodic-review`](A-periodic-review.command) |
+
+### 3.2 品質改善
+
+| ステップ | 操作 | 推奨タイミング | コマンド |
+|---|---|---|---|
+| ① | 単一知識（atomic）ノート間の関連リンクを構築する | 定期レビュー時 | [`2-wikilink`](2-wikilink.command) |
+| ② | 既存 `wiki/atomic/` ノートのうち `tags: []` のものを Claude CLI で遡及付与 | 既存ノートのタグなしが多い時 | [`F-tags-backfill`](F-tags-backfill.command) |
+
+### 3.3 体系的知識の活用
+
+成果物のライフサイクル管理。
+
+| 操作 | 推奨タイミング | コマンド |
+|---|---|---|
+| `output/` 配下のメタデータと状態（draft / review / approved / superseded）を整理 | 成果物作成後 | [`7-output`](7-output.command) |
 
 ---
 
@@ -170,5 +142,5 @@ atomic を採用者定義のドメイン・章へ体系化する。
 
 - 各モジュールの詳細仕様: [`_planning/specs/03-modules.md`](../../../_planning/specs/03-modules.md) モジュール詳細仕様
 - バッチの命名規約と運用: [`_planning/specs/05-operations.md`](../../../_planning/specs/05-operations.md) §5.3 バッチ運用
-- 操作の詳細説明: [`_onboarding/operations-manual.ja.md`](../../../_onboarding/operations-manual.ja.md)
+- 操作の詳細説明・トラブルシュート・上級者向けスクリプト (`9-lint` / `G-image-ocr` 等): [`_onboarding/operations-manual.ja.md`](../../../_onboarding/operations-manual.ja.md)
 - 推奨プラグイン: [`_planning/specs/05-operations.md`](../../../_planning/specs/05-operations.md) §5.6 推奨プラグイン
