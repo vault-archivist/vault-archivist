@@ -131,57 +131,71 @@ Each launcher opens a terminal window (Win: PowerShell / Mac: Terminal) and wait
 
 ## Module management
 
-The initial setup (`setup-mac.command` / `setup-windows.bat`) installs **all modules enabled by default**. Unneeded modules can be **disabled individually** by the user (opt-out model for optional features).
+The initial setup (`setup-mac.command` / `setup-windows.bat`) installs the **required modules**. Running `enable-modules` next presents **all 8 optional modules as Y/n prompts with default Y**. Hit Enter through them all to keep everything enabled; type `N` only to disable (an **opt-out** model: enable all by default, disable unneeded).
 
-**Module list**:
-- Required: `core` / `ingest` / `launchers` (cannot be disabled)
-- Optional: `wikilink` / `atomic-to-systemic` / `obsidian-comments` / `periodic-review` / `output-mgmt` / `rules-mirror`
+**Module list (v1.0.0, all 11)**:
+- Required, 3 (cannot be disabled): `core` / `ingest` / `launchers`
+- Optional, 8: `wikilink` / `atomic-to-systemic` / `obsidian-comments` / `periodic-review` / `quarantine-review` / `output-mgmt` / `handoff` / `rules-mirror`
+
+The selection is persisted to `_instance/enabled-modules.json`. Disabled modules stay on disk under `_product/modules/` but are not invoked by launchers (which consult `enabled-modules.json`).
 
 > **Note on Vault name**: Command examples in this manual use the Vault name `Obsidian-Top`. If you chose a different name during initial setup, substitute it accordingly.
 
-### Disable (turn off unneeded modules)
+### Interactive mode (Y/n prompt per optional module)
 
 **Windows (PowerShell)**
 
 ```powershell
-& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1" -Remove wikilink
+& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1"
 ```
 
 **Mac (Terminal)**
 
 ```bash
-~/Obsidian-Top/_product/scripts/enable-modules.sh --remove wikilink
+bash ~/Obsidian-Top/_product/scripts/enable-modules.sh
 ```
 
-### Re-enable (restore a disabled module)
+Each optional module prompts `[Y/n]`. Press Enter or type `Y` to enable, `N` to disable.
+
+### Non-interactive mode (auto-enable all optionals)
 
 **Windows (PowerShell)**
 
 ```powershell
-& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1" -Add wikilink
+& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1" -NonInteractive
 ```
 
 **Mac (Terminal)**
 
 ```bash
-~/Obsidian-Top/_product/scripts/enable-modules.sh --add wikilink
+bash ~/Obsidian-Top/_product/scripts/enable-modules.sh --non-interactive
 ```
 
-### List enablement state
+### Re-selecting settings
 
-**Windows (PowerShell)**
-
-```powershell
-& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1" -List
-```
-
-**Mac (Terminal)**
+To change your selection, rerun the interactive mode. Defaults remain "all optionals Y" on rerun.
 
 ```bash
-~/Obsidian-Top/_product/scripts/enable-modules.sh --list
+# Mac
+bash ~/Obsidian-Top/_product/scripts/enable-modules.sh
+
+# Windows
+& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1"
 ```
 
-Per-module launchers (`actions/N-{module}` etc.) are removed when disabled and re-deployed when re-enabled. See each module's `_product/modules/{module}/README.md` for details.
+### Checking current enablement state
+
+Read `_instance/enabled-modules.json` directly.
+
+```bash
+# Mac
+cat ~/Obsidian-Top/_instance/enabled-modules.json
+
+# Windows
+type %USERPROFILE%\Obsidian-Top\_instance\enabled-modules.json
+```
+
+See each module's `_product/modules/{module}/README.md` for details.
 
 ---
 

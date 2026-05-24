@@ -31,7 +31,7 @@ Vault Archivist solves these as a **personal AI agent that captures, organizes, 
 | 1 | **Modular decoupling** | Each module is self-contained under `_product/modules/{name}/`. Unused modules can be removed without affecting others |
 | 2 | **Data layer / Function layer separation** | User data (`workspace/` `wiki/` `raw/`) is physically separated from system files (`_product/` `_instance/`) |
 | 3 | **Single-master write principle** | Wiki writes and batch processing happen on exactly one Master device. Sub devices are read-only |
-| 4 | **OS-native shell + Claude Code delegation** | No Node.js direct invocation. PowerShell / shell + Claude Code CLI completes the loop |
+| 4 | **OS-native shell + Claude Code delegation** | PowerShell / shell + Claude Code CLI completes the loop |
 | 5 | **Single Source of Truth (SSoT)** | Information is never duplicated. `.claude/rules/` is mirrored from `_product/rules/` via the `rules-mirror` module |
 | 6 | **Distribution immutability** | `_` prefixed folders (`_product/` `_onboarding/`) are updated by the vendor. Users customize via override paths in `_instance/` |
 
@@ -130,17 +130,17 @@ _product/                          _instance/
 
 ---
 
-## 10 Module Architecture
+## 11 Module Architecture
 
-Vault Archivist is composed of **9 modules** — 3 required and 6 optional:
+Vault Archivist is composed of **11 modules** — 3 required and 8 optional. **The v1.0.0 default policy is "enable all, disable unneeded" (opt-out).**
 
-### Required modules (foundation)
+### Required modules (foundation, always enabled)
 
 | # | Module | Stage | Role |
 |---|---|---|---|
-| 1 | **core** | All stages | Policies / templates / shared scripts / SSoT rules |
+| 1 | **core** | All stages | Policies / templates / shared scripts / SSoT rules (`_product/{policies,rules,templates,scripts}/`, conceptual module) |
 | 2 | **ingest** | Capture → Atomic | `raw/inbox/` → `wiki/atomic/`. Secret scanning, auto-classification, frontmatter generation |
-| 3 | **launchers** | All stages UX | Batch launchers in `actions/` + operation menu |
+| 3 | **launchers** | All stages UX | Batch launchers in `actions/` + operation menu (`_product/launchers/`, conceptual module) |
 
 ### Optional: Knowledge structuring
 
@@ -154,59 +154,71 @@ Vault Archivist is composed of **9 modules** — 3 required and 6 optional:
 | # | Module | Stage | Role |
 |---|---|---|---|
 | 6 | **obsidian-comments** | Wiki → Inbox re-injection | Process `%% @claude:{cmd} %%` comment-driven updates |
-| 7 | **periodic-review** | All stages evaluation | Semi-automated periodic review (needs_review list / feedback patterns / rule promotion proposals) |
+| 7 | **periodic-review** | All stages evaluation | Semi-automated periodic review (needs_review list / feedback patterns / rule promotion proposals / focused summary / git snapshot) |
+| 8 | **quarantine-review** | Confidential candidate triage | Claude triages `raw/.quarantine/` items into re-ingest-recommended / confirmed-sensitive / user-confirmation-required |
 
 ### Optional: Workflow
 
 | # | Module | Stage | Role |
 |---|---|---|---|
-| 8 | **output-mgmt** | Output lifecycle | Manage `output/` deliverable states (draft / review / approved / superseded) via `meta.md` |
+| 9 | **output-mgmt** | Output lifecycle | Manage `output/` deliverable states (draft / review / approved / superseded) via `meta.md` |
 
 ### Optional: Multi-device
 
 | # | Module | Stage | Role |
 |---|---|---|---|
-| 9 | **rules-mirror** | Operations | One-way sync of `_product/rules/` → `.claude/rules/` from Master to Sub PC |
+| 10 | **handoff** | Operations | Multi-device Claude task handoff via shared templates |
+| 11 | **rules-mirror** | Operations | One-way sync of `_product/rules/` → `.claude/rules/` from Master to Sub PC |
 
 ### Module dependency graph
 
 ```
-core
+core (required, conceptual module, foundation for all modules)
 ├─ ingest (required, prerequisite for downstream)
 │  ├─ wikilink (atomic notes prerequisite)
 │  ├─ atomic-to-systemic (atomic notes prerequisite)
 │  ├─ obsidian-comments (wiki notes prerequisite)
-│  └─ periodic-review (review target prerequisite)
-├─ launchers (batch launch UX)
+│  ├─ periodic-review (review target prerequisite)
+│  └─ quarantine-review (raw/.quarantine/ prerequisite)
+├─ launchers (required, conceptual module, batch launch UX)
 ├─ output-mgmt (output path prerequisite)
+├─ handoff (shared templates, no dependencies)
 └─ rules-mirror (.claude/rules/ prerequisite)
 
 External dependencies:
-├─ Remotely Save (foundation for rules-mirror multi-device sync)
+├─ Remotely Save (foundation for rules-mirror / handoff multi-device sync)
 └─ Templater, Custom File Explorer sorting (core note creation / display order)
 ```
 
 ### Adoption patterns
 
+In v1.0.0, **all modules enabled by default**, so adopters get all 11 modules without doing anything. Disable only what you don't need (e.g. multi-device).
+
 | Pattern | Categories | Module count | Notes |
 |---|---|---|---|
-| **Minimum** | Foundation only | 3 modules | core + ingest + launchers. Captures external input and structures it. The minimum loop |
-| **Personal full** | Foundation + structuring + quality + output | 8 modules | Single-device use of all features |
-| **Personal full + multi-device** | All categories | 9 modules | Master/Sub operation across multiple devices |
+| **Default (recommended)** | All categories | 11 modules | Single-device through Master/Sub multi-device operation |
+| **Single device** | All except multi-device | 9 modules | Disable handoff / rules-mirror |
+| **Minimum** | Foundation + chosen optional | 3 + chosen | Disable optional modules, re-enable selectively |
 
 ### Module enablement flow
 
-The initial setup (`setup-mac.command` / `setup-windows.bat`) enables only the **3 required modules** (core / ingest / launchers) by default. Adopters add optional modules as needed:
+After initial setup (`setup-mac.command` / `setup-windows.bat`), run `enable-modules` to be presented with **all 8 optional modules as Y/n prompts with default Y**. Hit Enter through them all to keep everything enabled; type `N` only to disable.
 
 ```bash
-# macOS
-_product/scripts/enable-modules.sh --add wikilink atomic-to-systemic
+# Mac (interactive)
+bash _product/scripts/enable-modules.sh
 
-# Windows
-_product\scripts\enable-modules.ps1 -Add wikilink,atomic-to-systemic
+# Mac (auto-accept all optionals)
+bash _product/scripts/enable-modules.sh --non-interactive
+
+# Windows (interactive)
+_product\scripts\enable-modules.ps1
+
+# Windows (auto-accept)
+_product\scripts\enable-modules.ps1 -NonInteractive
 ```
 
-Removal uses the same script (`--remove` / `-Remove`). This design lets adopters add features incrementally. See the "Module enablement" section in `_onboarding/operations-manual.{md,ja.md}` for details.
+The selection is persisted to `_instance/enabled-modules.json` and can be re-edited by rerunning the script. Disabled modules stay on disk under `_product/modules/` but are not invoked by launchers (which consult `enabled-modules.json`). See the "Module enablement" section in `_onboarding/operations-manual.{md,ja.md}` for details.
 
 ---
 

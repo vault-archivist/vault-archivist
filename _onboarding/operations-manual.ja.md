@@ -131,57 +131,71 @@ Obsidian 内のリンクから `.bat` / `.command` を起動すると、Obsidian
 
 ## モジュール管理
 
-初回セットアップ（`setup-mac.command` / `setup-windows.bat`）では **すべてのモジュール** が有効化された状態で配置されます。不要なモジュールはユーザーが個別に **無効化** できます（任意機能のオン/オフ方式）。
+初回セットアップ（`setup-mac.command` / `setup-windows.bat`）では **必須モジュールが有効化** された状態で配置されます。続いて `enable-modules` を実行すると、**任意モジュール 8 件全てがデフォルト Y の Y/n プロンプト** で提示されます。Enter 連打で全モジュール有効化、`N` を入力したものだけ無効化されます（**全モジュール標準有効化、不要は無効化** の opt-out 方式）。
 
-**モジュール一覧**:
-- 必須: `core` / `ingest` / `launchers`（無効化不可）
-- 任意: `wikilink` / `atomic-to-systemic` / `obsidian-comments` / `periodic-review` / `output-mgmt` / `rules-mirror`
+**モジュール一覧（v1.0.0 全 11 件）**:
+- 必須 3 件（無効化不可）: `core` / `ingest` / `launchers`
+- 任意 8 件: `wikilink` / `atomic-to-systemic` / `obsidian-comments` / `periodic-review` / `quarantine-review` / `output-mgmt` / `handoff` / `rules-mirror`
+
+選択結果は `_instance/enabled-modules.json` に永続化されます。無効化されたモジュールは `_product/modules/` にディスク上は残り、ランチャー類は `enabled-modules.json` を参照して呼び出されません。
 
 > **Vault 名について**: 本マニュアル内のコマンド例では Vault 名 `Obsidian-Top` を使用しています。初回セットアップ時にユーザーが別の名前を選択した場合は、適宜置き換えてください。
 
-### 無効化（不要なモジュールをオフにする）
+### 対話モード（任意モジュールを Y/n で選択）
 
 **Windows (PowerShell)**
 
 ```powershell
-& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1" -Remove wikilink
+& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1"
 ```
 
 **Mac (Terminal)**
 
 ```bash
-~/Obsidian-Top/_product/scripts/enable-modules.sh --remove wikilink
+bash ~/Obsidian-Top/_product/scripts/enable-modules.sh
 ```
 
-### 再有効化（無効化したモジュールを戻す）
+各任意モジュールごとに `[Y/n]` のプロンプトが出ます。Enter または `Y` で有効化、`N` で無効化。
+
+### 非対話モード（全任意モジュールを自動有効化）
 
 **Windows (PowerShell)**
 
 ```powershell
-& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1" -Add wikilink
+& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1" -NonInteractive
 ```
 
 **Mac (Terminal)**
 
 ```bash
-~/Obsidian-Top/_product/scripts/enable-modules.sh --add wikilink
+bash ~/Obsidian-Top/_product/scripts/enable-modules.sh --non-interactive
 ```
 
-### 有効化状態の一覧
+### 設定の再選択
 
-**Windows (PowerShell)**
-
-```powershell
-& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1" -List
-```
-
-**Mac (Terminal)**
+設定を変更したい場合は、対話モードを再実行してください。再実行時もデフォルトは「全任意 Y」です。
 
 ```bash
-~/Obsidian-Top/_product/scripts/enable-modules.sh --list
+# Mac
+bash ~/Obsidian-Top/_product/scripts/enable-modules.sh
+
+# Windows
+& "$env:USERPROFILE\Obsidian-Top\_product\scripts\enable-modules.ps1"
 ```
 
-モジュールごとのランチャー（`actions/N-{module}` 等）は無効化時に削除、再有効化時に再配置されます。詳細は各モジュールの `_product/modules/{module}/README.md` を参照。
+### 現在の有効化状態を確認する
+
+`_instance/enabled-modules.json` を直接参照してください。
+
+```bash
+# Mac
+cat ~/Obsidian-Top/_instance/enabled-modules.json
+
+# Windows
+type %USERPROFILE%\Obsidian-Top\_instance\enabled-modules.json
+```
+
+詳細は各モジュールの `_product/modules/{module}/README.md` を参照。
 
 ---
 

@@ -40,17 +40,19 @@ if (-not $VaultPath) {
     $VaultPath = $VaultPath.ProviderPath
 }
 
-$REQUIRED = @("core", "ingest")
+$REQUIRED = @("core", "ingest", "launchers")
 
 # (key, label, default-on)
 # v1.0 default policy: all optional modules enabled by default ("enable all + disable unneeded")
 $OPTIONAL = @(
-    @("wikilink",               "Auto wikilink construction across atomic notes", $true),
-    @("atomic-to-systemic",     "Promote atomic notes to systemic chapters",     $true),
-    @("rules-mirror",           ".claude/rules <-> _product/rules SSoT mirror",  $true),
-    @("output-mgmt",            "Output state-management with meta.md",          $true),
-    @("obsidian-comments",      "%% @claude:... %% comment-driven updates",      $true),
-    @("periodic-review",        "Periodic review batch",                         $true)
+    @("wikilink",               "Auto wikilink construction across atomic notes",         $true),
+    @("atomic-to-systemic",     "Promote atomic notes to systemic chapters",              $true),
+    @("obsidian-comments",      "%% @claude:... %% comment-driven updates",               $true),
+    @("periodic-review",        "Periodic review batch",                                  $true),
+    @("quarantine-review",      "Triage raw/.quarantine/ confidential-candidate items",   $true),
+    @("output-mgmt",            "Output state-management with meta.md",                   $true),
+    @("handoff",                "Multi-device Claude task handoff via shared templates",  $true),
+    @("rules-mirror",           ".claude/rules <-> _product/rules SSoT mirror",           $true)
 )
 
 Write-Host "=== enable-modules ===" -ForegroundColor Cyan
